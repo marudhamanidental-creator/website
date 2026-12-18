@@ -3,7 +3,7 @@
  * in emails, structured data and the Google Sheet.
  *
  * Values below come from the clinic's current public website
- * (drmarudhamanidental.com). Anything marked CONFIRM must be checked
+ * (www.drmarudhamani.in). Anything marked CONFIRM must be checked
  * with the clinic before launch. Never add qualifications, ratings or
  * statistics the clinic has not supplied.
  */
@@ -31,7 +31,7 @@ export const clinic = {
   name: env("NEXT_PUBLIC_CLINIC_NAME", "Dr. C. Marudhamani Dental Clinic"),
   shortName: env("NEXT_PUBLIC_CLINIC_SHORT_NAME", "Marudhamani Dental"),
   tagline: "Advanced dental care in Erode",
-  url: env("NEXT_PUBLIC_SITE_URL", "http://localhost:3000").replace(/\/$/, ""),
+  url: env("NEXT_PUBLIC_SITE_URL", "https://www.drmarudhamani.in").replace(/\/$/, ""),
   phone: env("NEXT_PUBLIC_CLINIC_PHONE", "+91 95979 93355"),
   phoneE164: env("NEXT_PUBLIC_CLINIC_PHONE_E164", "+919597993355"),
   whatsappE164: env("NEXT_PUBLIC_CLINIC_WHATSAPP", "919597993355"),

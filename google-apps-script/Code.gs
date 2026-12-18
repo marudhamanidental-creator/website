@@ -11,8 +11,10 @@
  * "Appointment Status" cell to Confirmed / Rescheduled / Cancelled
  * automatically emails the patient (installable trigger, see setup()).
  *
- * No API keys live in the website: the script runs under the clinic's
- * own Google account and sends mail with MailApp.
+ * Email is sent with Resend (https://resend.com) when RESEND_API_KEY is set in
+ * Project Settings → Script properties; otherwise (or if Resend fails) it falls back
+ * to the clinic's Google account (MailApp). No API keys live in the website: the key
+ * stays inside this script's properties, which only the clinic's account can read.
  *
  * Setup: see google-apps-script/README.md
  */
@@ -25,7 +27,7 @@ var CONFIG = {
   clinicPhoneE164: "+919597993355",
   clinicAddress: "Erode, Tamil Nadu", // CONFIRM: full street address
   mapsUrl: "https://www.google.com/maps/search/?api=1&query=Dr.+C.+Marudhamani+Dental+Clinic+Erode",
-  siteUrl: "https://www.drmarudhamanidental.com",
+  siteUrl: "https://www.drmarudhamani.in",
   hoursLabel: "Open all days, 10:00 AM – 9:30 PM · Closed 2nd & 4th Sundays",
   timezone: "Asia/Kolkata",
   open: "10:00",
@@ -166,15 +168,49 @@ function onStatusEdit(e) {
   }
 }
 
-/** Run from the editor (select a row first) to re-send the email for that row's current status. */
+/** Adds a "DENTFLOW" menu to the sheet (simple trigger, runs when the sheet opens). */
+function onOpen() {
+  SpreadsheetApp.getUi().createMenu("DENTFLOW")
+    .addItem("Resend patient email for selected row", "resendForSelectedRow")
+    .addItem("Resend clinic alert for selected row", "resendClinicAlertForSelectedRow")
+    .addSeparator()
+    .addItem("Send test email to clinic", "sendTestEmail")
+    .addToUi();
+}
+
+/** Re-sends the patient email that matches the selected row's current status. */
 function resendForSelectedRow() {
   var sheet = sheet_();
   var r = sheet.getActiveRange().getRow();
-  if (r < 2) throw new Error("Select an appointment row first.");
+  if (r < 2) return notify_("Select an appointment row first.");
   var appt = rowToAppt_(sheet, r);
-  var kind = { Pending: "request_received", Confirmed: "confirmed", Rescheduled: "rescheduled", Cancelled: "cancelled" }[appt.status];
-  if (!kind || !appt.email) throw new Error("Nothing to send for this row.");
-  sendAndLog_(sheet, r, kind, appt, appt.email);
+  var kind = { Pending: "request_received", Approved: "request_received", Confirmed: "confirmed", Rescheduled: "rescheduled", Cancelled: "cancelled" }[appt.status];
+  if (!appt.email) return notify_("This patient did not give an email address.");
+  if (!kind) return notify_("There is no patient email for the status \"" + appt.status + "\".");
+  notify_("Patient email (" + kind + "): " + sendAndLog_(sheet, r, kind, appt, appt.email));
+}
+
+/** Re-sends the "new request" alert for the selected row to the clinic inbox. */
+function resendClinicAlertForSelectedRow() {
+  var sheet = sheet_();
+  var r = sheet.getActiveRange().getRow();
+  if (r < 2) return notify_("Select an appointment row first.");
+  notify_("Clinic alert: " + sendAndLog_(sheet, r, "clinic_new_request", rowToAppt_(sheet, r), CONFIG.clinicEmail));
+}
+
+/** Sends a sample email to the clinic address to check the Resend / Gmail setup. */
+function sendTestEmail() {
+  var sample = { id: "DF-TEST-0000", name: "Test Patient", mobile: "+919800000000", email: "", age: "", category: "General Dentistry",
+    preferred: "No preference", doctor: "To be assigned", date: todayIst_(), time: "10:00 AM", status: "Pending", message: "Test email — please ignore.", submitted: nowIst_() };
+  var mail = renderEmail_("clinic_new_request", sample);
+  mail.subject = "[TEST] " + mail.subject;
+  notify_("Test email to " + CONFIG.clinicEmail + ": " + deliver_(CONFIG.clinicEmail, mail, ""));
+}
+
+/** Shows a message in the sheet when run from the menu; logs it when run from the editor. */
+function notify_(msg) {
+  Logger.log(msg);
+  try { SpreadsheetApp.getUi().alert(msg); } catch (e) {}
 }
 
 // ─── One-time setup ────────────────────────────────────────────
@@ -208,6 +244,7 @@ function setup() {
     if (t.getHandlerFunction() === "onStatusEdit") ScriptApp.deleteTrigger(t);
   });
   ScriptApp.newTrigger("onStatusEdit").forSpreadsheet(ss).onEdit().create();
+  onOpen();
   Logger.log("Setup complete. Now deploy as a Web App (Execute as: Me, Who has access: Anyone).");
 }
 
@@ -355,16 +392,46 @@ function sendAndLog_(sheet, row, kind, appt, to) {
   var result;
   try {
     var mail = renderEmail_(kind, appt);
-    var opts = { to: to, subject: mail.subject, body: mail.text, htmlBody: mail.html, name: CONFIG.clinicName };
-    if (kind !== "clinic_new_request") opts.replyTo = CONFIG.clinicEmail;
-    MailApp.sendEmail(opts);
-    result = "sent";
+    var replyTo = kind === "clinic_new_request" ? (appt.email || "") : CONFIG.clinicEmail;
+    result = deliver_(to, mail, replyTo);
   } catch (err) {
-    result = "FAILED (" + String(err && err.message || err).slice(0, 80) + ")";
+    result = "FAILED (" + String(err && err.message || err).slice(0, 120) + ")";
   }
   var cell = sheet.getRange(row, COL["Email Log"]);
   var prev = String(cell.getValue() || "");
   cell.setValue((prev ? prev + "\n" : "") + nowIst_() + " " + kind + " → " + (kind === "clinic_new_request" ? "clinic" : "patient") + ": " + result);
+  return result;
+}
+
+/** Sends one email: Resend first (if configured), Gmail/MailApp as the fallback. Returns a log line. */
+function deliver_(to, mail, replyTo) {
+  var props = PropertiesService.getScriptProperties();
+  var key = props.getProperty("RESEND_API_KEY");
+  var from = props.getProperty("RESEND_FROM"); // e.g. "Dr. C. Marudhamani Dental Clinic <appointments@drmarudhamani.in>"
+  var resendError = "";
+  if (key && from) {
+    var payload = { from: from, to: [to], subject: mail.subject, html: mail.html, text: mail.text };
+    if (replyTo) payload.reply_to = replyTo;
+    var res = UrlFetchApp.fetch("https://api.resend.com/emails", {
+      method: "post",
+      contentType: "application/json",
+      headers: { Authorization: "Bearer " + key },
+      payload: JSON.stringify(payload),
+      muteHttpExceptions: true,
+    });
+    var code = res.getResponseCode();
+    if (code >= 200 && code < 300) {
+      var id = "";
+      try { id = JSON.parse(res.getContentText()).id || ""; } catch (e) {}
+      return "sent via Resend" + (id ? " (" + id + ")" : "");
+    }
+    resendError = "Resend " + code + ": " + res.getContentText().slice(0, 100);
+    if (props.getProperty("RESEND_NO_FALLBACK") === "true") throw new Error(resendError);
+  }
+  var opts = { to: to, subject: mail.subject, body: mail.text, htmlBody: mail.html, name: CONFIG.clinicName };
+  if (replyTo) opts.replyTo = replyTo;
+  MailApp.sendEmail(opts);
+  return "sent via Gmail" + (resendError ? " (fallback — " + resendError + ")" : "");
 }
 
 function esc_(s) {
