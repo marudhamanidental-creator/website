@@ -122,7 +122,7 @@ export const clinic = {
   testimonials: [] as Testimonial[],
   integrations: {
     gaId: env("NEXT_PUBLIC_GA_ID", ""),
-    gtmId: env("NEXT_PUBLIC_GTM_ID", ""),
+    gtmId: env("NEXT_PUBLIC_GTM_ID", "GTM-T4LNCNNN"),
     searchConsole: env("NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION", ""),
     /** Google Apps Script Web App URL that writes the sheet and sends emails. */
     appointmentEndpoint: env("NEXT_PUBLIC_APPOINTMENT_ENDPOINT", ""),
