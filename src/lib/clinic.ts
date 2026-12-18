@@ -90,7 +90,7 @@ export const clinic = {
       specialization: "Oral & Maxillofacial Surgeon",
       experienceYears: 26,
       bio: "Dr. C. Marudhamani leads the clinic with 26 years of experience in dentistry and oral surgery, with a focus on surgical care, implants, extractions and facial trauma.",
-      photo: "",
+      photo: "/clinic/doctors/dr-c-marudhamani.webp",
       availability: "Consultation by appointment",
     },
     {
@@ -100,7 +100,7 @@ export const clinic = {
       role: "General Dentist",
       specialization: "General & Family Dentistry",
       bio: "Dr. M. Sri Arun Karthik provides everyday dental care for the whole family — check-ups, cleaning, fillings, root canal care and restorations.",
-      photo: "",
+      photo: "/clinic/doctors/dr-m-sri-arun-karthik.webp",
       availability: "Consultation by appointment",
     },
   ] satisfies Doctor[],
