@@ -1,7 +1,7 @@
 import { clinic, fullAddress, whatsappLink } from "@/lib/clinic";
 
 export function ContactBlock() {
-  const q = encodeURIComponent(`${clinic.name} ${clinic.address.city}`);
+  const q = encodeURIComponent(`${clinic.name}, ${fullAddress()}`);
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_1.3fr]">
       <div className="card flex flex-col gap-7 p-8 md:p-10">

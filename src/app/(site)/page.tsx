@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { clinic } from "@/lib/clinic";
+import { clinic, fullAddress } from "@/lib/clinic";
 import { journey, specialties } from "@/lib/content";
 import { treatments } from "@/lib/treatments";
 import { pageMeta } from "@/lib/seo";
@@ -17,9 +17,9 @@ import { Gallery } from "@/components/sections/Gallery";
 import { ContactBlock } from "@/components/sections/ContactBlock";
 
 export const metadata = pageMeta({
-  title: `${clinic.name} | Dentist in ${clinic.address.city}`,
+  title: `${clinic.name}, ${clinic.address.city} | Dentist & Oral Surgeon`,
   absoluteTitle: true,
-  description: `Implants, root canal treatment, braces, aligners, oral surgery and family dentistry at ${clinic.name}, ${clinic.address.city}. Request an appointment online.`,
+  description: `Dental clinic in ${clinic.address.city} with an MDS oral & maxillofacial surgeon. Implants, root canals, braces and family dentistry. Open daily — book online.`,
   path: "/",
 });
 
@@ -68,7 +68,7 @@ export default function HomePage() {
       <section className="container-x py-14 md:py-36">
         <div className="grid gap-8 md:gap-14 lg:grid-cols-[0.9fr_1.1fr]">
           <Reveal className="lg:sticky lg:top-32 lg:self-start">
-            <SectionHeading eyebrow="Specialties" title="Complete care, from first check-up to complex surgery." intro="One clinic for the whole family, with surgical expertise when you need it." />
+            <SectionHeading eyebrow="Specialties" title={`Dental treatments in ${clinic.address.city}, from check-ups to oral surgery.`} intro="One clinic for the whole family, with surgical expertise when you need it." />
           </Reveal>
           <ul className="border-t border-line">
             {specialties.map((s, i) => (
@@ -93,7 +93,7 @@ export default function HomePage() {
       <section className="bg-white py-14 md:py-32">
         <div className="container-x">
           <div className="flex flex-col justify-between gap-5 md:flex-row md:items-end md:gap-8">
-            <SectionHeading eyebrow="Featured treatments" title="Modern treatments, explained simply." />
+            <SectionHeading eyebrow="Featured treatments" title="Implants, root canals and braces, explained simply." />
             <Link href="/treatments" className="btn btn-ghost shrink-0">All 16 treatments</Link>
           </div>
           <AutoSlider className="mt-6 md:mt-14">
@@ -116,7 +116,10 @@ export default function HomePage() {
 
       {/* Doctors */}
       <section className="container-x py-14 md:py-36">
-        <SectionHeading eyebrow="Your dentists" title="Meet the doctors who will care for you." />
+        <div className="flex flex-col justify-between gap-5 md:flex-row md:items-end md:gap-8">
+          <SectionHeading eyebrow="Your dentists" title={`Meet your dentists in ${clinic.address.city}.`} />
+          <Link href="/doctors" className="btn btn-ghost shrink-0">View doctor profiles</Link>
+        </div>
         <div className="mt-7 grid gap-8 md:mt-16 md:gap-20 lg:grid-cols-2 lg:gap-14">
           {clinic.doctors.map((d, i) => (
             <Reveal key={d.id} delay={i * 0.1}><DoctorCard doctor={d} /></Reveal>
@@ -169,11 +172,15 @@ export default function HomePage() {
         <div className="mt-8 md:mt-12"><Testimonials /></div>
       </section>
 
-      <CtaBand title="Your smile deserves exceptional care." />
+      <CtaBand title={`Book your visit to our ${clinic.address.city} clinic.`} />
 
       {/* Contact */}
       <section className="container-x pb-16 md:pb-28">
-        <SectionHeading eyebrow="Visit us" title={`Find us in ${clinic.address.city}.`} />
+        <SectionHeading eyebrow="Visit us" title={`Find our dental clinic in ${clinic.address.city}.`} />
+        <p className="mt-4 max-w-2xl text-base leading-relaxed text-navy/65 md:mt-6 md:text-lg">
+          Looking for a <Link href={`/dentist-in-${clinic.address.city.toLowerCase()}`} className="text-navy underline underline-offset-4 hover:text-teal-ink">dentist in {clinic.address.city}</Link>?
+          We are at {fullAddress()}. See our <Link href="/contact" className="text-navy underline underline-offset-4 hover:text-teal-ink">contact details and map</Link>.
+        </p>
         <div className="mt-8 md:mt-12"><ContactBlock /></div>
       </section>
     </>

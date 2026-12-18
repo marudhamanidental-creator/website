@@ -5,7 +5,7 @@ import { CtaBand } from "@/components/ui/CtaBand";
 import { Testimonials } from "@/components/sections/Testimonials";
 
 const description = `What patients say about ${clinic.name}, ${clinic.address.city}.`;
-export const metadata = pageMeta({ title: "Patient testimonials", description, path: "/testimonials" });
+export const metadata = pageMeta({ title: "Patient testimonials", description, path: "/testimonials", noindex: clinic.testimonials.length === 0 });
 
 export default function TestimonialsPage() {
   return (

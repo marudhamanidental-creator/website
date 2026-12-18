@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { clinic } from "@/lib/clinic";
-import { treatments, treatmentBySlug } from "@/lib/treatments";
+import { bookingCategoryFor, treatments, treatmentBySlug } from "@/lib/treatments";
 import { pageMeta, JsonLd, serviceJsonLd, faqJsonLd, webPageJsonLd } from "@/lib/seo";
 import { PageHero } from "@/components/ui/PageHero";
 import { treatmentPhoto } from "@/lib/stockPhotos";
@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: PageProps<"/treatments/[slug]
   const { slug } = await params;
   const t = treatmentBySlug(slug);
   if (!t) return {};
-  return pageMeta({ title: `${t.name} in ${clinic.address.city}`, description: `${t.summary} ${t.name} at ${clinic.name}, ${clinic.address.city}. Learn about the procedure and request an appointment.`, path: `/treatments/${t.slug}` });
+  return pageMeta({ title: `${t.name} in ${clinic.address.city}`, description: `${t.summary} ${t.name} in ${clinic.address.city} at ${clinic.shortName}. Book online.`, path: `/treatments/${t.slug}` });
 }
 
 export default async function TreatmentPage({ params }: PageProps<"/treatments/[slug]">) {
@@ -33,7 +33,7 @@ export default async function TreatmentPage({ params }: PageProps<"/treatments/[
       <JsonLd data={[serviceJsonLd(t), faqJsonLd(t.faqs), webPageJsonLd(t.name, `/treatments/${t.slug}`, t.summary)]} />
       <PageHero image={treatmentPhoto[t.slug] ?? "checkup"} eyebrow={t.group} title={t.name} intro={t.intro} crumbs={[{ name: "Treatments", path: "/treatments" }, { name: t.name, path: `/treatments/${t.slug}` }]}>
         <div className="mt-7 md:mt-10 flex flex-wrap gap-3">
-          <Link href={`/appointment?treatment=${encodeURIComponent(t.name)}`} className="btn btn-primary">Book a consultation</Link>
+          <Link href={`/appointment?treatment=${encodeURIComponent(bookingCategoryFor(t))}`} className="btn btn-primary">Book a consultation</Link>
           <a href={`tel:${clinic.phoneE164}`} className="btn btn-ghost">Call {clinic.phone}</a>
         </div>
       </PageHero>
@@ -90,7 +90,7 @@ export default async function TreatmentPage({ params }: PageProps<"/treatments/[
           <div className="card p-7">
             <p className="eyebrow">Book this treatment</p>
             <p className="mt-3 text-navy/70">Request a time online — we will call to confirm.</p>
-            <Link href={`/appointment?treatment=${encodeURIComponent(t.name)}`} className="btn btn-primary mt-6 w-full">Request appointment</Link>
+            <Link href={`/appointment?treatment=${encodeURIComponent(bookingCategoryFor(t))}`} className="btn btn-primary mt-6 w-full">Request appointment</Link>
           </div>
           {related.length > 0 && (
             <nav aria-label="Related treatments" className="card p-7">

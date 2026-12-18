@@ -4,15 +4,28 @@ import type { Treatment } from "./treatments";
 
 const abs = (path: string) => `${clinic.url}${path === "/" ? "" : path}`;
 
+/** Share picture (public/og-image.png) used when any page link is shared on WhatsApp, Facebook, X… */
+export const shareImage = { url: "/og-image.png", width: 1200, height: 630, alt: `${clinic.name}, dentist in ${clinic.address.city}` };
+
+/** Social cards show about 125 characters: keep whole sentences that fit, else cut at a word. */
+export function shortText(text: string, max = 125) {
+  if (text.length <= max) return text;
+  const sentences = text.match(/[^.!?]+[.!?]+/g) ?? [];
+  let out = "";
+  for (const s of sentences) { if ((out + s).trim().length > max) break; out += s; }
+  if (out.trim().length >= 60) return out.trim();
+  return text.slice(0, max - 1).replace(/\s+\S*$/, "") + "…";
+}
+
 /** Per-page metadata with canonical URL and social cards. */
 export function pageMeta({ title, description, path, noindex, absoluteTitle }: { title: string; description: string; path: string; noindex?: boolean; absoluteTitle?: boolean }): Metadata {
   return {
     title: absoluteTitle ? { absolute: title } : title,
     description,
     alternates: { canonical: abs(path) },
-    openGraph: { title, description, url: abs(path), siteName: clinic.name, type: "website", locale: "en_IN" },
-    twitter: { card: "summary_large_image", title, description },
-    robots: noindex ? { index: false, follow: false } : undefined,
+    openGraph: { title, description: shortText(description), url: abs(path), siteName: clinic.name, type: "website", locale: "en_IN", images: [shareImage] },
+    twitter: { card: "summary_large_image", title, description: shortText(description), images: [shareImage.url] },
+    robots: noindex ? { index: false, follow: true } : undefined,
   };
 }
 
@@ -42,6 +55,8 @@ export const clinicJsonLd = () => ({
   "@id": `${clinic.url}/#clinic`,
   name: clinic.name,
   url: clinic.url,
+  logo: `${clinic.url}/clinic/brand/logo.png`,
+  image: `${clinic.url}/og-image.png`,
   telephone: clinic.phoneE164,
   email: clinic.email,
   address: postalAddress(),

@@ -3,7 +3,7 @@
  * in emails, structured data and the Google Sheet.
  *
  * Values below come from the clinic's current public website
- * (www.drmarudhamani.in). Anything marked CONFIRM must be checked
+ * (drmarudhamani.in). Anything marked CONFIRM must be checked
  * with the clinic before launch. Never add qualifications, ratings or
  * statistics the clinic has not supplied.
  */
@@ -31,18 +31,17 @@ export const clinic = {
   name: env("NEXT_PUBLIC_CLINIC_NAME", "Dr. C. Marudhamani Dental Clinic"),
   shortName: env("NEXT_PUBLIC_CLINIC_SHORT_NAME", "Marudhamani Dental"),
   tagline: "Advanced dental care in Erode",
-  url: env("NEXT_PUBLIC_SITE_URL", "https://www.drmarudhamani.in").replace(/\/$/, ""),
+  url: env("NEXT_PUBLIC_SITE_URL", "https://drmarudhamani.in").replace(/\/$/, ""),
   phone: env("NEXT_PUBLIC_CLINIC_PHONE", "+91 95979 93355"),
   phoneE164: env("NEXT_PUBLIC_CLINIC_PHONE_E164", "+919597993355"),
   whatsappE164: env("NEXT_PUBLIC_CLINIC_WHATSAPP", "919597993355"),
   email: env("NEXT_PUBLIC_CLINIC_EMAIL", "care@drmarudhamanidental.com"),
   address: {
-    // CONFIRM: street address is not published on the current site.
-    street: env("NEXT_PUBLIC_CLINIC_STREET", ""),
+    street: env("NEXT_PUBLIC_CLINIC_STREET", "28 B, Periyar Mandram Building"),
     city: env("NEXT_PUBLIC_CLINIC_CITY", "Erode"),
     district: env("NEXT_PUBLIC_CLINIC_DISTRICT", "Erode"),
     state: env("NEXT_PUBLIC_CLINIC_STATE", "Tamil Nadu"),
-    postalCode: env("NEXT_PUBLIC_CLINIC_POSTAL_CODE", ""),
+    postalCode: env("NEXT_PUBLIC_CLINIC_POSTAL_CODE", "638001"),
     country: "IN",
   },
   geo: {
@@ -130,7 +129,7 @@ export const clinic = {
 } as const;
 
 export const fullAddress = () =>
-  [clinic.address.street, clinic.address.city, clinic.address.state, clinic.address.postalCode]
+  [clinic.address.street, clinic.address.city, [clinic.address.state, clinic.address.postalCode].filter(Boolean).join(" ")]
     .filter(Boolean)
     .join(", ");
 

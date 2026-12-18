@@ -63,7 +63,7 @@ export function AutoSlider({ children, interval = 3800, className = "" }: { chil
       >
         {children}
       </div>
-      <div className="mt-4 flex justify-center gap-2 sm:hidden">
+      <div className="mt-1 flex justify-center sm:hidden">
         {Array.from({ length: count }, (_, i) => (
           <button
             key={i}
@@ -71,8 +71,10 @@ export function AutoSlider({ children, interval = 3800, className = "" }: { chil
             aria-label={`Show slide ${i + 1} of ${count}`}
             aria-current={i === active ? "true" : undefined}
             onClick={() => { pause(); goTo(i); }}
-            className={`h-1.5 rounded-full transition-all duration-300 ${i === active ? "w-6 bg-navy" : "w-1.5 bg-navy/25"}`}
-          />
+            className="flex h-11 min-w-11 items-center justify-center"
+          >
+            <span aria-hidden className={`block h-1.5 rounded-full transition-all duration-300 ${i === active ? "w-6 bg-navy" : "w-1.5 bg-navy/25"}`} />
+          </button>
         ))}
       </div>
     </div>

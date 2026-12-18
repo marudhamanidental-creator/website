@@ -6,7 +6,7 @@ import { PageHero } from "@/components/ui/PageHero";
 import { Reveal } from "@/components/ui/Reveal";
 import { CtaBand } from "@/components/ui/CtaBand";
 
-const description = `Dental treatments at ${clinic.name}, ${clinic.address.city}: implants, root canal treatment, braces, aligners, whitening, wisdom tooth removal, children's dentistry and more.`;
+const description = `Implants, root canals, braces, aligners, whitening, wisdom teeth and children's dentistry at ${clinic.shortName}, ${clinic.address.city}.`;
 export const metadata = pageMeta({ title: "Dental treatments", description, path: "/treatments" });
 
 const groups: Treatment["group"][] = ["General care", "Restorative", "Surgical", "Orthodontic", "Cosmetic", "Children"];

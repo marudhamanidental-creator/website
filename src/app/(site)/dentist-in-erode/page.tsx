@@ -12,8 +12,9 @@ const slug = city.toLowerCase().replace(/\s+/g, "-");
 
 export async function generateMetadata(): Promise<Metadata> {
   return pageMeta({
-    title: `Dentist in ${city} — family, implant & surgical dental care`,
-    description: `Looking for a dentist in ${city}? ${clinic.name} offers family dentistry, root canal treatment, implants, braces and oral surgery. ${clinic.hours.label}.`,
+    title: `Dentist in ${city} | ${clinic.name}`,
+    absoluteTitle: true,
+    description: `Looking for a dentist in ${city}? Family dentistry, root canals, implants, braces and oral surgery. Open daily, 10 AM–9:30 PM.`,
     path: `/dentist-in-${slug}`,
   });
 }

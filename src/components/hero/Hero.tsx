@@ -109,15 +109,13 @@ export function Hero({ trust, city }: { trust: { value: string; suffix: string; 
           style={{ opacity: textOpacity, pointerEvents: textOpacity < 0.2 ? "none" : undefined }}
         >
           <div className="max-w-[34rem] lg:max-w-[min(34rem,42vw)]">
-            <motion.p initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8 }} className="eyebrow">
-              Advanced dental care · {city}
-            </motion.p>
             <motion.h1
               initial={{ opacity: 0, y: 24 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 1, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-              className="mt-4 font-display text-[clamp(1.95rem,3.6vw+0.9rem,4.4rem)] font-light leading-[1.04] text-navy lg:mt-5"
+              className="font-display text-[clamp(1.95rem,3.6vw+0.9rem,4.4rem)] font-light leading-[1.04] text-navy"
             >
+              <span className="eyebrow mb-4 block font-sans leading-normal lg:mb-5">Dental clinic in {city}</span>
               Your smile deserves <em className="font-normal not-italic text-teal-ink">exceptional</em> care.
             </motion.h1>
             <motion.p

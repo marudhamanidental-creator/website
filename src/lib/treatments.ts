@@ -354,3 +354,7 @@ export const bookingCategories = [
   "Oral & maxillofacial surgery",
   "Other",
 ];
+
+/** Booking-form category for a treatment page (General Dentistry books as a general consultation). */
+export const bookingCategoryFor = (t: { slug: string; name: string }) =>
+  t.slug === "general-dentistry" ? "General consultation" : t.name;

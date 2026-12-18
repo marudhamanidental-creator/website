@@ -5,7 +5,7 @@ import { Reveal } from "@/components/ui/Reveal";
 import { CtaBand } from "@/components/ui/CtaBand";
 import { DoctorCard } from "@/components/sections/DoctorCard";
 
-const description = `Meet the dentists at ${clinic.name}: ${clinic.doctors.map((d) => `${d.name} (${d.qualification}, ${d.specialization})`).join(" and ")}.`;
+const description = `Meet ${clinic.doctors.map((d) => `${d.name} (${d.qualification})`).join(" and ")}, the dentists at ${clinic.shortName}, ${clinic.address.city}.`;
 export const metadata = pageMeta({ title: "Our doctors", description, path: "/doctors" });
 
 export default function DoctorsPage() {

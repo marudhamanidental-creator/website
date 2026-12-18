@@ -25,9 +25,9 @@ var CONFIG = {
   clinicEmail: "care@drmarudhamanidental.com", // receives every new request
   clinicPhone: "+91 95979 93355",
   clinicPhoneE164: "+919597993355",
-  clinicAddress: "Erode, Tamil Nadu", // CONFIRM: full street address
+  clinicAddress: "28 B, Periyar Mandram Building, Erode, Tamil Nadu 638001",
   mapsUrl: "https://www.google.com/maps/search/?api=1&query=Dr.+C.+Marudhamani+Dental+Clinic+Erode",
-  siteUrl: "https://www.drmarudhamani.in",
+  siteUrl: "https://drmarudhamani.in",
   hoursLabel: "Open all days, 10:00 AM – 9:30 PM · Closed 2nd & 4th Sundays",
   timezone: "Asia/Kolkata",
   open: "10:00",
